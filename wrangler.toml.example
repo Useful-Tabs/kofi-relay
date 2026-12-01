@@ -1,0 +1,10 @@
+# Copy to wrangler.toml if you deploy with Wrangler instead of cf (cloudflare.config.ts).
+name = "kofi-relay"
+main = "worker.mjs"
+compatibility_date = "2026-11-30"
+
+[[kv_namespaces]]
+binding = "KOFI"
+id = "REPLACE_ME"   # wrangler kv namespace create KOFI
+
+# Secrets: wrangler secret put KOFI_VERIFICATION_TOKEN   and   wrangler secret put READ_TOKEN
