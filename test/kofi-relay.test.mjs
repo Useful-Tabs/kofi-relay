@@ -70,6 +70,16 @@ test('events need the read token and honour since', async () => {
   assert.deepEqual(later.events.map((x) => x.id), ['tx-2']);
 });
 
+test("Ko-fi's Send test is answered like a payment but never kept, and does not block real ones", async () => {
+  const e = env();
+  const res = await handle(post(payment({ kofi_transaction_id: '00000000-1111-2222-3333-444444444444' })), e);
+  assert.equal(res.status, 200, 'Ko-fi still sees it arrive');
+  assert.deepEqual(await res.json(), { ok: true, kept: false });
+  assert.equal(e.KOFI.store.size, 0);
+  assert.equal((await (await handle(post(payment()), e)).json()).kept, true);
+  assert.equal(e.KOFI.store.size, 1);
+});
+
 test('anything else is not found', async () => {
   assert.equal((await handle(new Request('https://relay.example/'), env())).status, 404);
 });

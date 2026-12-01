@@ -17,13 +17,14 @@ compared in constant time, and an unset secret never matches.
 
 1. Ko-fi: Settings, More, API. Copy the **verification token**.
 2. Make a read token: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
-3. Deploy, with either tool:
-   - **cf**: put both tokens in a secrets file outside the repository
-     (`KOFI_VERIFICATION_TOKEN=...` and `READ_TOKEN=...`), then `cf deploy --secrets-file <file>`.
-   - **Wrangler**: copy `wrangler.toml.example` to `wrangler.toml`, create the KV namespace, set
-     both secrets with `wrangler secret put`, then `wrangler deploy`.
+3. Deploy with Wrangler: copy `wrangler.toml.example` to `wrangler.toml`, create the KV namespace
+   (`wrangler kv namespace create KOFI`) and put its id in, set both secrets with
+   `wrangler secret put KOFI_VERIFICATION_TOKEN` and `wrangler secret put READ_TOKEN`, then
+   `wrangler deploy`. A custom domain route works as well as the `workers.dev` address.
 4. Ko-fi: set the webhook URL to `<your worker address>/kofi` and send a test.
-5. Read it back:
+5. Ko-fi's **Send test** gets a 200, so Ko-fi shows it arrived, but it is never kept: a test payment
+   is not income.
+6. Read it back:
 
    ```sh
    curl -s -H "authorization: Bearer <read token>" "<your worker address>/events?since=2026-01-01"

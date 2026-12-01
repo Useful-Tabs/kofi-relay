@@ -27,12 +27,18 @@ async function same(a, b) {
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
+// Ko-fi's "Send test" uses this transaction id (seen 2026-12-01: a $5 test membership payment). A
+// test is answered 200 like a payment, so Ko-fi shows it arrived, but it is never kept: whoever
+// reads the relay would count it as real income.
+export const KOFI_TEST_ID = '00000000-1111-2222-3333-444444444444';
+export const isKofiTest = (id) => String(id ?? '') === KOFI_TEST_ID;
+
 // Ko-fi's payment -> what is kept, or null when it is not one.
 export function keep(d) {
   const amount = Number(d?.amount);
   const when = Date.parse(d?.timestamp ?? '');
   const id = String(d?.kofi_transaction_id || d?.message_id || '').slice(0, 80);
-  if (!id || !Number.isFinite(amount) || amount <= 0 || !Number.isFinite(when)) return null;
+  if (!id || isKofiTest(id) || !Number.isFinite(amount) || amount <= 0 || !Number.isFinite(when)) return null;
   const note = [d.tier_name, d.is_public === false ? '' : d.message].filter(Boolean).join(' ').slice(0, 200);
   return { id, type: String(d.type ?? 'Donation').slice(0, 30), amount, currency: String(d.currency ?? '').toUpperCase().slice(0, 3), day: new Date(when).toISOString().slice(0, 10), note };
 }

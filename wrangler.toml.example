@@ -1,4 +1,4 @@
-# Copy to wrangler.toml if you deploy with Wrangler instead of cf (cloudflare.config.ts).
+# Copy to wrangler.toml, fill in the KV namespace id, then: wrangler deploy
 name = "kofi-relay"
 main = "worker.mjs"
 compatibility_date = "2026-11-30"
